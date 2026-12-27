@@ -44,3 +44,13 @@ async def update_todo(todo_id:UUID,updated_data: TodoCreate):
             todo.description = updated_data.description
             todo.completed = updated_data.completed
     raise HTTPException(status_code=404,detail="Todo not found")
+
+@app.delete("/todos/{todo_id}")
+
+async def delete_todo(todo_id:UUID):
+    for todo in todos:
+        if todo.id==todo_id:
+            todos.remove(todo)
+            return {"message":"Todo Deleted Successfully"}
+
+    raise HTTPException(status_code=404,detail="Todo not found")
