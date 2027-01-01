@@ -1,6 +1,10 @@
 from fastapi import FastAPI,HTTPException
 from pydantic import BaseModel,Field
 from uuid import UUID,uuid4
+import os
+from dotenv import load_dotenv
+from sqlmodel import create_engine,Field,SQLModel
+from sqlalchemy import text
 
 app = FastAPI()
 
@@ -54,3 +58,22 @@ async def delete_todo(todo_id:UUID):
             return {"message":"Todo Deleted Successfully"}
 
     raise HTTPException(status_code=404,detail="Todo not found")
+
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if DATABASE_URL is None:
+    raise ValueError("DATABASE_URL is not found in .env file")
+
+engine = create_engine(DATABASE_URL)
+
+
+class Todo(SQLModel,table=True):
+    id: UUID = Field(default_factory=uuid4,primary_key=True)
+    title: str = Field(max_length=200)
+    description: str | None = None
+    completed: bool = Field(default=False)
+
+SQLModel.metadata.create_all(engine)

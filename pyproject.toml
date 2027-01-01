@@ -9,6 +9,9 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.168.5",
+    "psycopg[binary]>=3.3.11",
+    "python-dotenv>=1.2.5",
+    "sqlmodel>=0.0.53",
 ]
 
 [project.scripts]
