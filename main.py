@@ -48,16 +48,18 @@ async def create_todo(todocreate : TodoCreate,session:Session = Depends(get_sess
 @app.get("/todos/")
 
 async def display_todo(session:Session = Depends(get_session)):
-    session.exec(select(Todo))
-    
+    result = session.exec(select(Todo))
+    return result.all()
 
 @app.get("/todos/{todo_id}")
 
-async def display_specific_todo(todo_id:UUID):
-    for todo in todos:
-        if todo.id == todo_id:
-            return todo
-    raise HTTPException(status_code=404,detail="Todo not found")
+async def display_specific_todo(todo_id:UUID,session:Session = Depends(get_session)):
+    result = session.exec(select(Todo).where(Todo.id == todo_id))
+    todo = result.first()
+    if todo is None:
+        raise HTTPException(status_code=404,detail="Todo not found")
+
+    return todo
 
 @app.put("/todos/{todo_id}")
 
